@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropScout – ডিলিট হওয়া .com ডোমেইন স্কাউট</title>
+<style>
+:root{--bg:#EEF1EC;--ink:#17261F;--mute:#5B6B62;--line:#C9D2CB;--pine:#1F6F4A;--warn:#B4432A;--hi:#E8C547;--card:#F8FAF7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 clamp(2rem,6vw,3.4rem)/1.05 Georgia,"Iowan Old Style",serif;margin:0 0 6px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(transparent 62%,var(--hi) 62%)}
+.sub{color:var(--mute);max-width:60ch;margin:0 0 22px}
+textarea{width:100%;min-height:130px;padding:12px;border:1.5px solid var(--ink);background:var(--card);font:15px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);border-radius:6px;resize:vertical}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+button{font:600 15px inherit;font-family:inherit;padding:10px 18px;border-radius:6px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#status{color:var(--mute);font-size:14px}
+.wrap{overflow-x:auto;margin-top:18px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:#fff;font-weight:600;white-space:nowrap}
+td.d{font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.score{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:4px;font-weight:700;background:var(--line)}
+.score.good{background:var(--pine);color:#fff}.score.ok{background:var(--hi)}.score.bad{background:var(--warn);color:#fff}
+.tag{display:inline-block;margin:0 4px 4px 0;padding:1px 8px;border:1px solid var(--pine);color:var(--pine);border-radius:99px;font-size:13px}
+.spam{color:var(--warn);font-weight:600}
+td a{color:var(--pine);margin-right:8px;white-space:nowrap}
+.note{margin-top:26px;padding:14px 16px;border-left:5px solid var(--hi);background:var(--card);font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){tr.new{animation:f .5s}}
+@keyframes f{from{background:var(--hi)}to{background:transparent}}
+</style>
+</head>
+<body>
+<main>
+<h1>Drop<span>Scout</span></h1>
+<p class="sub">ডিলিট বা এক্সপায়ার হওয়া .com ডোমেইনের তালিকা দিন। প্রতিটি ডোমেইনের আগের ইতিহাস, বয়স, পেজ, স্প্যাম ঝুঁকি দেখে কোন নিশে কাজে লাগবে তার সাজেশন পাবেন। সম্পূর্ণ ফ্রি।</p>
+
+<label for="in"><b>ডোমেইন তালিকা</b> (প্রতি লাইনে একটা, শুধু .com)</label>
+<textarea id="in" placeholder="example.com&#10;oldpetshop.com&#10;fitgear-hub.com"></textarea>
+<div class="bar">
+  <button id="go">বিশ্লেষণ শুরু</button>
+  <button id="csv" class="ghost" disabled>CSV ডাউনলোড</button>
+  <span id="status" aria-live="polite"></span>
+</div>
+
+<div class="wrap" id="wrap" hidden>
+<table>
+<thead><tr><th>ডোমেইন</th><th>প্রথম স্ন্যাপশট</th><th>শেষ স্ন্যাপশট</th><th>সক্রিয় বছর</th><th>পেজ (নমুনা)</th><th>নিশ সাজেশন</th><th>স্প্যাম</th><th>স্কোর</th><th>নিজে যাচাই</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+
+<div class="note">
+<b>ব্যাকলিংক নিয়ে সত্যি কথা:</b> ফ্রিতে নিখুঁত ব্যাকলিংক সংখ্যা ব্রাউজার থেকে আনা যায় না। তাই প্রতিটি সারিতে Wayback ও Google লিংক দেওয়া আছে, সেখান থেকে নিজে দেখে নিন। পরের ধাপে Common Crawl ডেটা যোগ করা যাবে।<br>
+<b>স্কোর</b> একটা মোটামুটি আন্দাজ: বয়স, কতবছর সাইট সক্রিয় ছিল, পেজ সংখ্যা বাড়ালে বাড়ে, স্প্যাম শব্দ পেলে কমে। কেনার আগে নিজে দেখে নিন।
+</div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const NICHES={
+ 'Pets':['pet','dog','cat','puppy','kitten','vet','aquarium'],
+ 'Toys & Kids':['toy','kids','baby','child','play','puzzle','lego'],
+ 'Fitness':['fit','gym','workout','yoga','muscle','sport','run'],
+ 'Health':['health','medical','clinic','dental','wellness','diet','vitamin'],
+ 'Beauty':['beauty','skin','hair','makeup','salon','spa','cosmetic'],
+ 'Fashion & Jewelry':['fashion','jewel','ring','watch','dress','shoe','cloth','bag'],
+ 'Home & Decor':['home','decor','furniture','kitchen','garden','lamp','light','interior'],
+ 'Tech Gadgets':['tech','gadget','phone','laptop','software','app','computer','camera'],
+ 'Travel':['travel','hotel','tour','trip','flight','resort','vacation'],
+ 'Food & Recipes':['food','recipe','cook','restaurant','coffee','tea','bake'],
+ 'Finance':['finance','money','invest','insurance','tax','bank','credit'],
+ 'Auto':['auto','car','truck','motor','tire','parts','garage'],
+ 'Education':['school','learn','course','study','tutor','academy','book'],
+ 'Gaming':['game','gaming','esport','console','minecraft']
+};
+const SPAM=/viagra|cialis|casino|poker|porn|xxx|adult|escort|payday|loan|replica|essay|pharma|betting|slot|dating|sex/i;
+const J=new Date().getFullYear();
+let results=[];
+
+function norm(l){
+  l=l.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/\s?#]/)[0];
+  return /^[a-z0-9-]+\.com$/.test(l)?l:null;
+}
+async function cdx(q){
+  const r=await fetch('https://web.archive.org/cdx/search/cdx?'+q);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const t=(await r.text()).trim();
+  return t?JSON.parse(t).slice(1):[];
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function niches(d,pages){
+  const name=d.replace('.com',''), text=pages.join(' ').toLowerCase(), sc=[];
+  for(const [n,ws] of Object.entries(NICHES)){
+    let s=0;
+    for(const w of ws){
+      if(name.includes(w)) s+=4;
+      s+=Math.min((text.split(w).length-1),5);
+    }
+    if(s>0) sc.push([n,s]);
+  }
+  return sc.sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+}
+async function analyze(d){
+  const yrs=await cdx(`url=${d}&matchType=domain&output=json&fl=timestamp&collapse=timestamp:4`);
+  if(!yrs.length) return {d,none:true};
+  await sleep(400);
+  const pg=(await cdx(`url=${d}&matchType=domain&output=json&fl=original&collapse=urlkey&filter=statuscode:200&filter=mimetype:text/html&limit=300`)).map(x=>x[0]);
+  const ys=yrs.map(x=>+x[0].slice(0,4)), first=ys[0], last=ys[ys.length-1];
+  const spam=SPAM.test(d+' '+pg.join(' '));
+  let score=Math.min(J-first,20)*2+Math.min(ys.length,15)*2+Math.min(pg.length/10,20);
+  if(spam) score-=40;
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  return {d,first,last,active:ys.length,pages:pg.length,niche:niches(d,pg),spam,score};
+}
+function row(r){
+  const tr=document.createElement('tr');tr.className='new';
+  const links=`<a target="_blank" rel="noopener" href="https://web.archive.org/web/*/${r.d}">Wayback</a><a target="_blank" rel="noopener" href="https://www.google.com/search?q=%22${r.d}%22">Google</a><a target="_blank" rel="noopener" href="https://ahrefs.com/backlink-checker/?input=${r.d}&mode=subdomains">Backlink</a><a target="_blank" rel="noopener" href="https://www.namecheap.com/domains/registration/results/?domain=${r.d}">কেনা যাবে?</a>`;
+  if(r.err) tr.innerHTML=`<td class="d">${r.d}</td><td colspan="7" class="spam">ত্রুটি: ${r.err}</td><td>${links}</td>`;
+  else if(r.none) tr.innerHTML=`<td class="d">${r.d}</td><td colspan="7">Archive.org-এ কোনো ইতিহাস পাওয়া যায়নি (নতুন বা কম পরিচিত)</td><td>${links}</td>`;
+  else{
+    const c=r.score>=60?'good':r.score>=35?'ok':'bad';
+    tr.innerHTML=`<td class="d">${r.d}</td><td>${r.first} (${J-r.first} বছর আগে)</td><td>${r.last}</td><td>${r.active}</td><td>${r.pages>=300?'৩০০+':r.pages}</td><td>${r.niche.length?r.niche.map(n=>`<span class="tag">${n}</span>`).join(''):'স্পষ্ট নয়'}</td><td>${r.spam?'<span class="spam">সন্দেহজনক শব্দ</span>':'পাওয়া যায়নি'}</td><td><span class="score ${c}">${r.score}</span></td><td>${links}</td>`;
+  }
+  $('#rows').appendChild(tr);
+}
+$('#go').onclick=async()=>{
+  const list=[...new Set($('#in').value.split('\n').map(norm).filter(Boolean))];
+  if(!list.length){$('#status').textContent='কমপক্ষে একটা .com ডোমেইন দিন।';return}
+  $('#go').disabled=true;$('#rows').innerHTML='';$('#wrap').hidden=false;results=[];$('#csv').disabled=true;
+  for(let i=0;i<list.length;i++){
+    $('#status').textContent=`বিশ্লেষণ চলছে ${i+1}/${list.length}: ${list[i]}`;
+    let r;
+    try{r=await analyze(list[i])}catch(e){r={d:list[i],err:e.message+' (একটু পরে আবার চেষ্টা করুন)'}}
+    results.push(r);row(r);await sleep(600);
+  }
+  $('#status').textContent=`শেষ। ${list.length}টি ডোমেইন বিশ্লেষণ হয়েছে।`;
+  $('#go').disabled=false;$('#csv').disabled=false;
+};
+$('#csv').onclick=()=>{
+  const h='domain,first,last,active_years,pages,niches,spam,score\n';
+  const b=results.filter(r=>!r.err&&!r.none).map(r=>[r.d,r.first,r.last,r.active,r.pages,'"'+r.niche.join('; ')+'"',r.spam,r.score].join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([h+b],{type:'text/csv'}));a.download='dropscout.csv';a.click();
+};
+</script>
+</body>
+</html>
